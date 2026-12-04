@@ -332,7 +332,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 6px;fon
       <p class="note err" id="fbErr" role="alert"></p>
       <button class="btn" id="fbBtn">Masuk</button>
     </form>
-    <button type="button" class="btn alt" id="fbSkip" style="margin-top:10px" hidden>Lanjut tanpa akun dulu</button>
+    <button type="button" class="btn alt" id="fbSkip" style="margin-top:10px" hidden>Lanjut offline sementara</button>
   </div>
 </div>
 <div class="gate" id="gate" hidden>
@@ -3156,8 +3156,7 @@ var __async = (__this, __arguments, generator) => {
     });
     return out;
   }, webBase2 = function() {
-    const c = fbCfg2();
-    return c ? "https://" + c.projectId + ".web.app/" : "";
+    return FB_WEB;
   }, apkGoogle2 = function() {
     const st = Math.random().toString(36).slice(2) + Date.now().toString(36);
     try {
@@ -3205,7 +3204,7 @@ var __async = (__this, __arguments, generator) => {
     $("fbGW").hidden = false;
     $("fbApkNote").hidden = !IS_APP;
     $("fbF").hidden = APKMODE;
-    $("fbSkip").hidden = APKMODE;
+    $("fbSkip").hidden = APKMODE || !(FB && FB.err);
     $("fbKeep").hidden = APKMODE;
     $("fbGW").querySelector(".or").hidden = APKMODE;
     $("fbErr").textContent = "";
@@ -5614,6 +5613,7 @@ var __async = (__this, __arguments, generator) => {
   } catch (e) {
   }
   const LKFBST = LK + "_fbst";
+  const FB_WEB = "https://dpksignature-maker.github.io/ngasir/";
   function apkTake() {
     return __async(this, null, function* () {
       if (!IS_APP || !Android.takeLogin || !FB || !FB.auth) return;
@@ -5741,13 +5741,8 @@ var __async = (__this, __arguments, generator) => {
             location.reload();
             return;
           }
-          let sk = null;
-          try {
-            sk = localStorage.getItem(LKFBS);
-          } catch (e) {
-          }
-          if (!sk) fbGateShow2();
-          setSync(sk ? "Belum masuk akun \xB7 Atur \u2192 Akun online" : "Belum masuk akun");
+          fbGateShow2();
+          setSync("Belum masuk akun");
           setTimeout(() => {
             try {
               apkTake();
@@ -5869,7 +5864,7 @@ var __async = (__this, __arguments, generator) => {
       $("olPwErr").textContent = e && e.code === "auth/requires-recent-login" ? "Demi keamanan, keluar lalu masuk lagi dengan Google, kemudian ulangi." : e && e.code === "auth/operation-not-allowed" ? 'Aktifkan metode "Email/Password" di Firebase \u2192 Authentication \u2192 Sign-in method.' : "Gagal menyimpan sandi" + (e && e.code ? " (" + e.code + ")" : "") + ".";
     }
   });
-  if (location.protocol === "https:" && !(window.claude && window.claude.use) && !IS_APP) {
+  if (location.protocol === "https:" && !(window.claude && window.claude.use) && !window.Android) {
     try {
       const l = document.createElement("link");
       l.rel = "manifest";
